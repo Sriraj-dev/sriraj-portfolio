@@ -1,20 +1,29 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Phone, X } from "lucide-react";
+import { SiGmail } from "react-icons/si";
+import { FaLinkedin } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import type { Intro, Meta } from "@/lib/types";
 
-interface HeroProps {
-  intro: Intro;
-  meta: Meta;
+export interface ContactLinks {
+  email: string;
+  phone?: string;
   linkedinUrl?: string;
 }
 
-export default function Hero({ intro, meta, linkedinUrl }: HeroProps) {
+interface HeroProps {
+  intro: Intro;
+  meta: Meta;
+  contactLinks: ContactLinks;
+}
+
+export default function Hero({ intro, meta, contactLinks }: HeroProps) {
   const [roleIndex, setRoleIndex] = useState(0);
+  const [contactOpen, setContactOpen] = useState(false);
+  const openContact = () => setContactOpen(true);
 
   useEffect(() => {
     const id = setInterval(
@@ -103,7 +112,7 @@ export default function Hero({ intro, meta, linkedinUrl }: HeroProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.75, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
-          <CTAButtons intro={intro} meta={meta} align="center" linkedinUrl={linkedinUrl} />
+          <CTAButtons intro={intro} align="center" onContact={openContact} />
         </motion.div>
       </div>
 
@@ -170,7 +179,7 @@ export default function Hero({ intro, meta, linkedinUrl }: HeroProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.75, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           >
-            <CTAButtons intro={intro} meta={meta} align="left" linkedinUrl={linkedinUrl} />
+            <CTAButtons intro={intro} align="left" onContact={openContact} />
           </motion.div>
         </div>
 
@@ -201,6 +210,11 @@ export default function Hero({ intro, meta, linkedinUrl }: HeroProps) {
 
       </div>
 
+      <ContactDialog
+        open={contactOpen}
+        onClose={() => setContactOpen(false)}
+        links={contactLinks}
+      />
     </section>
   );
 }
@@ -262,14 +276,12 @@ function Avatar({ src, name, size }: { src: string; name: string; size: number }
 
 function CTAButtons({
   intro,
-  meta,
   align,
-  linkedinUrl,
+  onContact,
 }: {
   intro: Intro;
-  meta: Meta;
   align: "center" | "left";
-  linkedinUrl?: string;
+  onContact: () => void;
 }) {
   const justifyClass = align === "center" ? "justify-center" : "justify-start";
   return (
@@ -294,17 +306,153 @@ function CTAButtons({
         </span>
       </button>
 
-      {linkedinUrl && (
-        <Link
-          href={linkedinUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-8 py-3.5 rounded-lg border border-[var(--border-bright)] text-[var(--text-primary)] text-sm font-semibold hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all duration-300 inline-flex items-center justify-center gap-2 hover:shadow-[0_0_16px_rgba(99,102,241,0.12)]"
-        >
-          Contact
-          <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </Link>
-      )}
+      <button
+        onClick={onContact}
+        aria-haspopup="dialog"
+        className="group px-8 py-3.5 rounded-lg border border-[var(--border-bright)] text-[var(--text-primary)] text-sm font-semibold hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all duration-300 inline-flex items-center justify-center gap-2 hover:shadow-[0_0_16px_rgba(99,102,241,0.12)]"
+      >
+        Contact
+        <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </button>
     </>
+  );
+}
+
+function ContactDialog({
+  open,
+  onClose,
+  links,
+}: {
+  open: boolean;
+  onClose: () => void;
+  links: ContactLinks;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open, onClose]);
+
+  const options = [
+    links.phone && {
+      key: "call",
+      label: "Call",
+      detail: links.phone,
+      href: `tel:${links.phone.replace(/\s+/g, "")}`,
+      icon: <Phone size={18} />,
+      color: "#22c55e",
+      external: false,
+    },
+    {
+      key: "gmail",
+      label: "Gmail",
+      detail: links.email,
+      href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(links.email)}`,
+      icon: <SiGmail size={18} />,
+      color: "#ea4335",
+      external: true,
+    },
+    links.linkedinUrl && {
+      key: "linkedin",
+      label: "LinkedIn",
+      detail: "Connect with me",
+      href: links.linkedinUrl,
+      icon: <FaLinkedin size={18} />,
+      color: "#0a66c2",
+      external: true,
+    },
+  ].filter(Boolean) as {
+    key: string;
+    label: string;
+    detail: string;
+    href: string;
+    icon: React.ReactNode;
+    color: string;
+    external: boolean;
+  }[];
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[100] flex items-center justify-center px-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={onClose}
+          />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contact-dialog-title"
+            className="relative w-full max-w-sm rounded-2xl border border-[var(--border-bright)] bg-[var(--bg-surface)] p-6 shadow-[0_0_40px_rgba(99,102,241,0.18)]"
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="absolute top-4 right-4 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            >
+              <X size={18} />
+            </button>
+
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[var(--text-muted)] mb-1">
+              <span className="text-[var(--accent)]">{"// "}</span>reach out
+            </p>
+            <h2
+              id="contact-dialog-title"
+              className="text-xl font-bold text-[var(--text-primary)] mb-5"
+              style={{ fontFamily: "var(--font-outfit), sans-serif" }}
+            >
+              Get in touch
+            </h2>
+
+            <div className="flex flex-col gap-2.5">
+              {options.map((opt) => (
+                <a
+                  key={opt.key}
+                  href={opt.href}
+                  {...(opt.external && { target: "_blank", rel: "noopener noreferrer" })}
+                  onClick={onClose}
+                  className="group/opt flex items-center gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3 transition-all duration-200 hover:border-[var(--border-bright)] hover:translate-x-0.5"
+                >
+                  <span
+                    className="flex h-10 w-10 flex-none items-center justify-center rounded-lg"
+                    style={{ color: opt.color, background: `${opt.color}1a` }}
+                  >
+                    {opt.icon}
+                  </span>
+                  <span className="flex min-w-0 flex-col text-left">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                      {opt.label}
+                    </span>
+                    <span className="truncate font-mono text-xs text-[var(--text-muted)]">
+                      {opt.detail}
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    size={14}
+                    className="ml-auto flex-none text-[var(--text-muted)] transition-transform group-hover/opt:translate-x-0.5 group-hover/opt:-translate-y-0.5 group-hover/opt:text-[var(--accent)]"
+                  />
+                </a>
+              ))}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

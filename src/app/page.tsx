@@ -20,7 +20,11 @@ export default function Home() {
         <Hero
           intro={data.intro}
           meta={data.meta}
-          linkedinUrl={data.contact.socials.find((s) => s.platform === "linkedin")?.url}
+          contactLinks={{
+            email: data.contact.email,
+            phone: data.contact.phone,
+            linkedinUrl: data.contact.socials.find((s) => s.platform === "linkedin")?.url,
+          }}
         />
         <Skills skills={data.skills} subtitle={data.sectionSubtitles.skills} />
         <SaasProducts products={data.saasProducts} subtitle={data.sectionSubtitles.products} />

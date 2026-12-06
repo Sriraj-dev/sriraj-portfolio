@@ -80,6 +80,7 @@ export interface Social {
 
 export interface Contact {
   email: string;
+  phone?: string;
   socials: Social[];
 }
 

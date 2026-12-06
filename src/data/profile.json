@@ -81,7 +81,7 @@
     "description": "A WhatsApp-first order automation platform for local restaurants. Customers can place orders directly through WhatsApp while restaurants automatically manage ordering, status updates, payments, reviews, customer communication, and analytics. Includes a live conversation monitor, workflow automation engine, and sales dashboard designed to reduce manual operations for small businesses.",
     "image": "/assets/products/c2v.jpg",
     "videoUrl": "",
-    "url": "https://www.youtube.com/watch?v=nBoUAjdI_Vs&t=1s",
+    "url": "https://c2v.app",
     "tags": [
       "Bun.js",
       "Redis",
@@ -235,7 +235,9 @@
   },
   "contact": {
     "email": "psriraj1902@gmail.com",
+    "phone": "+91 8074821478",
     "socials": [
+      { "platform": "phone",     "label": "Call",      "url": "tel:+918074821478" },
       { "platform": "linkedin",  "label": "LinkedIn",  "url": "https://www.linkedin.com/in/sriraj-palakurthi-ab86061bb/" },
       { "platform": "whatsapp",  "label": "WhatsApp",  "url": "https://wa.me/918074821478" },
       { "platform": "github",    "label": "GitHub",    "url": "https://github.com/Sriraj-dev" },

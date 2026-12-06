@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Check, Mail } from "lucide-react";
-import { FaGithub, FaLinkedin, FaInstagram, FaWhatsapp } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaInstagram, FaWhatsapp, FaPhoneAlt } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import AnimatedSection from "@/components/ui/AnimatedSection";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -17,6 +17,7 @@ const socialConfig: Record<
   string,
   { icon: React.ComponentType<{ size?: number }>; hoverColor: string }
 > = {
+  phone:     { icon: FaPhoneAlt,  hoverColor: "#22c55e" },
   linkedin:  { icon: FaLinkedin,  hoverColor: "#0a66c2" },
   whatsapp:  { icon: FaWhatsapp,  hoverColor: "#25d366" },
   github:    { icon: FaGithub,    hoverColor: "#e2e8f0" },
@@ -101,12 +102,12 @@ export default function Contact({ contact, subtitle }: ContactProps) {
               const cfg = socialConfig[social.platform];
               if (!cfg) return null;
               const Icon = cfg.icon;
+              const isExternal = social.url.startsWith("http");
               return (
                 <a
                   key={social.platform}
                   href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
                   aria-label={social.label}
                   className="group/icon flex flex-col items-center gap-1.5"
                 >
